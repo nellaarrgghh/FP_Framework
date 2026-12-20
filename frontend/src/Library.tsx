@@ -115,6 +115,9 @@ export default function Library({
   const searchRef = useRef<HTMLInputElement>(null);
   const limit = 12;
   useEffect(() => {
+    if (active) setRetry((n) => n + 1);
+  }, [active]);
+  useEffect(() => {
     setFavorites(readFavorites(user));
     setMenu(false);
     if (!user) setTab((t) => (t === "favorites" ? "all" : t));

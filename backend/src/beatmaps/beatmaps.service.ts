@@ -225,28 +225,33 @@ export class BeatmapsService {
 
     this.validateChartSpec(dto.difficulty, resolvedKeyCount, notes ?? []);
 
-    const duplicate = beatmap.charts.find(
-      (c) => c.difficulty === dto.difficulty && c.bandPart === bandPart,
-    );
-    if (duplicate) {
-      throw new ConflictException(
-        `A ${dto.difficulty} chart for ${bandPart} already exists on this beatmap`,
-      );
-    }
-
     const sortedNotes = [...(notes ?? [])].sort((a, b) => a.timeMs - b.timeMs);
 
-    const chart = await this.prisma.beatmapChart.create({
-      data: {
-        beatmapId,
-        difficulty: dto.difficulty,
-        bandPart,
-        keyCount: resolvedKeyCount,
-        noteCount: sortedNotes.length,
-        notesJson: JSON.stringify(sortedNotes),
-        chartFileUrl,
-      },
-    });
+    const existingChart = beatmap.charts.find(
+      (c) => c.difficulty === dto.difficulty && c.bandPart === bandPart,
+    );
+
+    const chart = existingChart
+      ? await this.prisma.beatmapChart.update({
+          where: { id: existingChart.id },
+          data: {
+            keyCount: resolvedKeyCount,
+            noteCount: sortedNotes.length,
+            notesJson: JSON.stringify(sortedNotes),
+            ...(chartFileUrl ? { chartFileUrl } : {}),
+          },
+        })
+      : await this.prisma.beatmapChart.create({
+          data: {
+            beatmapId,
+            difficulty: dto.difficulty,
+            bandPart,
+            keyCount: resolvedKeyCount,
+            noteCount: sortedNotes.length,
+            notesJson: JSON.stringify(sortedNotes),
+            chartFileUrl,
+          },
+        });
 
     const allParts = new Set([
       ...beatmap.charts.map((c) => c.bandPart),

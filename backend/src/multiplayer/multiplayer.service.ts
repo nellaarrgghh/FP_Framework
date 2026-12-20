@@ -61,10 +61,15 @@ export class MultiplayerService {
   ): Promise<BandRoom> {
     const beatmap = await this.prisma.beatmap.findUnique({
       where: { id: beatmapId },
-      select: { id: true, title: true },
+      select: { id: true, title: true, isBandMap: true },
     });
     if (!beatmap) {
       throw new NotFoundException('Beatmap not found');
+    }
+    if (!beatmap.isBandMap) {
+      throw new BadRequestException(
+        'This song is solo-only and cannot be played in Band Mode',
+      );
     }
 
     let code = this.generateRoomCode();

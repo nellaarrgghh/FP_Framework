@@ -10,6 +10,29 @@ import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
+function buildChartNotes(
+  targetLevel: number,
+  durationMs: number,
+  difficulty: Difficulty,
+  keys: number,
+  seed: number,
+) {
+  const nps = Math.max(0.5, targetLevel / 2);
+  const stepMs = 1000 / nps;
+  const notes: { timeMs: number; lane: number; durationMs: number }[] = [];
+  for (let i = 0, t = 2000; t < durationMs - 2000; i++, t += stepMs) {
+    notes.push({
+      timeMs: Math.round(t),
+      lane: (i * 3 + seed + (i >> 2)) % keys,
+      durationMs:
+        difficulty !== Difficulty.EASY && i % 9 === 4
+          ? Math.round(stepMs * 0.8)
+          : 0,
+    });
+  }
+  return notes;
+}
+
 async function main() {
   const passwordHash = await bcrypt.hash('Password123!', 10);
 
@@ -43,7 +66,7 @@ async function main() {
       username: 'chart_master',
       passwordHash,
       role: Role.VERIFIED_CREATOR,
-      bio: 'Authoring 4-key and 6-key ensemble charts.',
+      bio: 'Authoring 4-key and 8-key ensemble charts.',
     },
   });
 
@@ -58,33 +81,100 @@ async function main() {
     },
   });
 
-  const existingMap = await prisma.beatmap.findFirst({
-    where: { title: 'Neon Ensemble Overdrive' },
-  });
+  // Keep only the 3 curated songs in the database.
+  await prisma.score.deleteMany();
+  await prisma.beatmapChart.deleteMany();
+  await prisma.beatmap.deleteMany();
 
-  if (!existingMap) {
-    const sampleNotes4k = Array.from({ length: 16 }, (_, i) => ({
-      timeMs: 1000 + i * 500,
-      lane: i % 4,
-      durationMs: i % 4 === 3 ? 250 : 0,
-    }));
+  const songs: Array<{
+    title: string;
+    artist: string;
+    youtubeVideoId: string;
+    bpm: number;
+    durationMs: number;
+    levels: { easy: number; medium: number; hard: number };
+    status: MapStatus;
+    isBandMap: boolean;
+  }> = [
+    {
+      title: 'Symphony No. 40',
+      artist: 'Wolfgang Amadeus Mozart',
+      youtubeVideoId: 'l45DAuXYSIs',
+      bpm: 196,
+      durationMs: 395000,
+      levels: { easy: 6, medium: 10, hard: 14 },
+      status: MapStatus.RANKED,
+      isBandMap: false,
+    },
+    {
+      title: 'Hades in the Dead of Winter',
+      artist: 'My Dead Girlfriend',
+      youtubeVideoId: 'dAUvysbEJk0',
+      bpm: 152,
+      durationMs: 120000,
+      levels: { easy: 4, medium: 7, hard: 10 },
+      status: MapStatus.RANKED,
+      isBandMap: true,
+    },
+    {
+      title: 'Fly Me to the Moon',
+      artist: 'Frank Sinatra',
+      youtubeVideoId: 'JYuyWrkwpok',
+      bpm: 118,
+      durationMs: 120000,
+      levels: { easy: 2, medium: 4, hard: 6 },
+      status: MapStatus.RANKED,
+      isBandMap: true,
+    },
+  ];
 
-    const sampleNotes6k = Array.from({ length: 20 }, (_, i) => ({
-      timeMs: 800 + i * 400,
-      lane: i % 6,
-      durationMs: i % 5 === 0 ? 300 : 0,
-    }));
+  for (const [idx, song] of songs.entries()) {
+    const easyLead = buildChartNotes(
+      song.levels.easy,
+      song.durationMs,
+      Difficulty.EASY,
+      4,
+      idx,
+    );
+    const mediumLead = buildChartNotes(
+      song.levels.medium,
+      song.durationMs,
+      Difficulty.MEDIUM,
+      4,
+      idx + 1,
+    );
+    const hardLead = buildChartNotes(
+      song.levels.hard,
+      song.durationMs,
+      Difficulty.HARD,
+      8,
+      idx + 2,
+    );
+    const easyDrums = buildChartNotes(
+      song.levels.easy,
+      song.durationMs,
+      Difficulty.EASY,
+      4,
+      idx + 3,
+    );
+    const mediumGuitar = buildChartNotes(
+      song.levels.medium,
+      song.durationMs,
+      Difficulty.MEDIUM,
+      4,
+      idx + 4,
+    );
 
     await prisma.beatmap.create({
       data: {
-        title: 'Neon Ensemble Overdrive',
-        artist: 'The Synth Collective',
-        bpm: 140,
-        durationMs: 60000,
+        title: song.title,
+        artist: song.artist,
+        bpm: song.bpm,
+        durationMs: song.durationMs,
         sourceType: AudioSourceType.YOUTUBE,
-        youtubeVideoId: 'dQw4w9WgXcQ',
-        status: MapStatus.RANKED,
-        isBandMap: true,
+        youtubeVideoId: song.youtubeVideoId,
+        status: song.status,
+        isBandMap: song.isBandMap,
         creatorId: creator.id,
         charts: {
           create: [
@@ -92,95 +182,53 @@ async function main() {
               difficulty: Difficulty.EASY,
               bandPart: BandPart.LEAD,
               keyCount: 4,
-              noteCount: sampleNotes4k.length,
-              notesJson: JSON.stringify(sampleNotes4k),
+              noteCount: easyLead.length,
+              notesJson: JSON.stringify(easyLead),
             },
             {
-              difficulty: Difficulty.EASY,
-              bandPart: BandPart.DRUMS,
+              difficulty: Difficulty.MEDIUM,
+              bandPart: BandPart.LEAD,
               keyCount: 4,
-              noteCount: sampleNotes4k.length,
-              notesJson: JSON.stringify(sampleNotes4k),
+              noteCount: mediumLead.length,
+              notesJson: JSON.stringify(mediumLead),
             },
             {
               difficulty: Difficulty.HARD,
-              bandPart: BandPart.GUITAR,
-              keyCount: 6,
-              noteCount: sampleNotes6k.length,
-              notesJson: JSON.stringify(sampleNotes6k),
+              bandPart: BandPart.LEAD,
+              keyCount: 8,
+              noteCount: hardLead.length,
+              notesJson: JSON.stringify(hardLead),
             },
+            ...(song.isBandMap
+              ? [
+                  {
+                    difficulty: Difficulty.EASY,
+                    bandPart: BandPart.DRUMS,
+                    keyCount: 4,
+                    noteCount: easyDrums.length,
+                    notesJson: JSON.stringify(easyDrums),
+                  },
+                  {
+                    difficulty: Difficulty.MEDIUM,
+                    bandPart: BandPart.GUITAR,
+                    keyCount: 4,
+                    noteCount: mediumGuitar.length,
+                    notesJson: JSON.stringify(mediumGuitar),
+                  },
+                ]
+              : []),
           ],
         },
       },
     });
   }
 
-  // Songbook from the Figma "Guest songbook" screen. Medium level shown in the
-  // UI is derived from note density (notes/sec * 2), so noteCount drives it.
-  const songbook: [string, string, number, number, MapStatus][] = [
-    ['Last Train Home', 'Tomo + Rei', 128, 5, MapStatus.RANKED],
-    ['Metamorphosis', 'VIOLET', 196, 9, MapStatus.RANKED],
-    ['Sweet Escape', 'DAYDREAM', 154, 6, MapStatus.UNRANKED],
-    ['Turbo Paws!', 'Kiko', 156, 8, MapStatus.RANKED],
-    ['Solar Bloom', 'Mika Aoi', 174, 7, MapStatus.RANKED],
-    ['Sea Glass', 'Nami', 112, 4, MapStatus.UNRANKED],
-    ['REDLINE', 'Overdrive', 182, 10, MapStatus.RANKED],
-    ['Low Gravity', 'NOVA', 96, 3, MapStatus.UNRANKED],
-    ['Phase Shift', 're:coil', 162, 8, MapStatus.RANKED],
-    ['Last Train Home (Reprise)', 'Tomo + Rei', 144, 7, MapStatus.UNRANKED],
-    ['Solar Bloom (Night Mix)', 'Mika Aoi', 162, 8, MapStatus.UNRANKED],
-    ['After Hours', 'Nami', 138, 6, MapStatus.RANKED],
-  ];
-  const durationMs = 60000;
-  // Notes sit at an even spacing that hits the target density; lanes follow a fixed walk.
-  const chartNotes = (nps: number, keys: number, seed: number) => {
-    const gap = 1000 / nps;
-    const notes: { timeMs: number; lane: number; durationMs: number }[] = [];
-    for (let i = 0, t = 1500; t < durationMs - 1500; i++, t += gap) {
-      notes.push({
-        timeMs: Math.round(t),
-        lane: (i * 3 + seed + (i >> 2)) % keys,
-        durationMs: i % 9 === 4 ? Math.round(gap * 0.8) : 0,
-      });
-    }
-    return notes;
-  };
-  for (const [i, [title, artist, bpm, level, status]] of songbook.entries()) {
-    if (await prisma.beatmap.findFirst({ where: { title } })) continue;
-    const charts: [Difficulty, number, ReturnType<typeof chartNotes>][] = [
-      [Difficulty.EASY, 4, chartNotes(Math.max(1, level - 2) / 2, 4, i)],
-      [Difficulty.MEDIUM, 4, chartNotes(level / 2, 4, i + 1)],
-      [Difficulty.HARD, 6, chartNotes((level + 2) / 2, 6, i + 2)],
-    ];
-    await prisma.beatmap.create({
-      data: {
-        title,
-        artist,
-        bpm,
-        durationMs,
-        sourceType: AudioSourceType.YOUTUBE,
-        youtubeVideoId: 'dQw4w9WgXcQ',
-        status,
-        isBandMap: i % 3 === 0,
-        creatorId: creator.id,
-        charts: {
-          create: charts.map(([difficulty, keyCount, notes]) => ({
-            difficulty,
-            bandPart: BandPart.LEAD,
-            keyCount,
-            noteCount: notes.length,
-            notesJson: JSON.stringify(notes),
-          })),
-        },
-      },
-    });
-  }
-
-  console.log('Seed completed:', {
-    admin: admin.email,
-    moderator: moderator.email,
-    creator: creator.email,
-    player: player.email,
+  console.log('Seed completed with 3 songs:', {
+    songs: songs.map(
+      (s) =>
+        `${s.title} - ${s.artist} (Lv ${s.levels.easy}/${s.levels.medium}/${s.levels.hard})`,
+    ),
+    users: [admin.email, moderator.email, creator.email, player.email],
   });
 }
 

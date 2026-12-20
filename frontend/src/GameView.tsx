@@ -117,6 +117,12 @@ export default function GameView({
       ? "source"
       : "click",
   );
+  const [audioOffsetMs, setAudioOffsetMs] = useState<number>(() => {
+    const saved = Number(localStorage.getItem("bf-audio-offset") || "0");
+    return Number.isFinite(saved) ? saved : 0;
+  });
+  const offsetRef = useRef(audioOffsetMs);
+  offsetRef.current = audioOffsetMs;
   const [phase, setPhase] = useState<Phase>("ready");
   const [attempt, setAttempt] = useState(0);
   const [videoStatus, setVideoStatus] = useState<"loading" | "ready" | "error">(
@@ -313,10 +319,10 @@ export default function GameView({
   function clockTime() {
     const r = run.current;
     if (r.sourceStarted && modeRef.current === "source") {
-      if (audio.current) return audio.current.currentTime * 1000;
+      if (audio.current) return audio.current.currentTime * 1000 + offsetRef.current;
       if (videoUsable.current && video.current) {
         try {
-          return video.current.getCurrentTime() * 1000;
+          return video.current.getCurrentTime() * 1000 + offsetRef.current;
         } catch {
           return r.elapsed;
         }
@@ -713,8 +719,8 @@ export default function GameView({
           </span>
           <h1>{beatmap.title}</h1>
           <p>
-            {beatmap.artist} · {chart.difficulty.toLowerCase()} ·{" "}
-            {chart.bandPart.toLowerCase()}
+            {beatmap.artist} · {chart.difficulty.toLowerCase()}
+            {beatmap.isBandMap ? ` · ${chart.bandPart.toLowerCase()}` : ""}
           </p>
         </div>
         {phase === "playing" && !band && button("Pause · Esc", pause)}
@@ -873,6 +879,34 @@ export default function GameView({
                 <strong className="play-countdown" aria-live="polite">
                   {countdown || "Go!"}
                 </strong>
+              )}
+              {!band && modeRef.current === "source" && (
+                <label
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 4,
+                    fontSize: 13,
+                    fontWeight: 800,
+                    margin: "8px 0",
+                  }}
+                >
+                  <span>
+                    Audio sync offset: {audioOffsetMs > 0 ? `+${audioOffsetMs}` : audioOffsetMs} ms
+                  </span>
+                  <input
+                    type="range"
+                    min={-300}
+                    max={300}
+                    step={10}
+                    value={audioOffsetMs}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      setAudioOffsetMs(next);
+                      localStorage.setItem("bf-audio-offset", String(next));
+                    }}
+                  />
+                </label>
               )}
               <p>Hit each note as it crosses the pink line.</p>
               {legacy && (
