@@ -15,7 +15,7 @@ Repository: <https://github.com/nellaarrgghh/FP_Framework.git>
 
 ## Preview
 
-![[REAL_PREVIEW.png]]
+![BeatForge Preview](asset/REAL_PREVIEW.png)
 
 ## Repository Structure
 
