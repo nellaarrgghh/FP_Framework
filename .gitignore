@@ -8,10 +8,6 @@ coverage/
 **/uploads/*/*
 !**/uploads/*/.gitkeep
 .DS_Store
-.obsidian/
-.agents/
-.claude/
-.taste/
 *.zip
 final-project.pdf
 *.md
