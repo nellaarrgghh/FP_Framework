@@ -1,0 +1,154 @@
+/* Animated songbook sky: rainbow wash, drifting checkerboard, rising pixel
+   friends and an equalizer skyline. Everything is transform/opacity only. */
+.bf-sky {
+  --mx: 0;
+  --my: 0;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #f7ddeb;
+  pointer-events: none;
+}
+.bf-sky-grad {
+  position: absolute;
+  inset: 0 -100% 0 0;
+  background: linear-gradient(
+    105deg,
+    #a8e7f5 0%,
+    #bce9c8 14%,
+    #fae79c 26%,
+    #ffc6a5 35%,
+    #f4c9e2 43%,
+    #ded0f4 50%,
+    #a8e7f5 64%,
+    #bce9c8 78%,
+    #fae79c 90%,
+    #ffc6a5 100%
+  );
+  animation: bf-sky-pan 40s linear infinite;
+}
+.bf-sky-check {
+  position: absolute;
+  inset: -60px;
+  background: repeating-conic-gradient(#ffffff4d 0% 25%, transparent 0% 50%)
+    0 0 / 60px 60px;
+  animation: bf-sky-drift 6s linear infinite;
+  translate: calc(var(--mx) * -14px) calc(var(--my) * -14px);
+  transition: translate 0.6s ease-out;
+}
+.bf-sky-glow {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  left: calc(50% - 35vmax + var(--mx) * 30vw);
+  top: calc(40% - 35vmax + var(--my) * 30vh);
+  background: radial-gradient(closest-side, #fffbefaa, #fffbef00);
+  animation: bf-sky-beat 0.5s ease-out infinite alternate;
+  transition:
+    left 0.8s ease-out,
+    top 0.8s ease-out;
+}
+.bf-sky-floaters span {
+  position: absolute;
+  left: var(--x);
+  bottom: -80px;
+  width: var(--size);
+  height: var(--size);
+  opacity: 0.85;
+  animation: bf-sky-rise var(--dur) linear var(--delay) infinite;
+  translate: calc(var(--mx) * var(--depth) * -40px)
+    calc(var(--my) * var(--depth) * -40px);
+  transition: translate 0.7s ease-out;
+}
+.bf-sky-floaters img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 2px 0 #30233922);
+  animation: bf-sky-sway 2.4s ease-in-out infinite alternate;
+}
+.bf-sky-eq {
+  position: absolute;
+  inset: auto 0 0;
+  height: 16vh;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 4px;
+  opacity: 0.32;
+  mask-image: linear-gradient(to top, #000, transparent);
+}
+.bf-sky-eq i {
+  flex: 1;
+  height: var(--h);
+  background: repeating-linear-gradient(
+    to top,
+    #fffbef 0 8px,
+    transparent 8px 12px
+  );
+  transform-origin: bottom;
+  animation: bf-sky-eq var(--t) steps(4) infinite alternate;
+}
+@keyframes bf-sky-pan {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes bf-sky-drift {
+  to {
+    transform: translate(60px, 60px);
+  }
+}
+@keyframes bf-sky-beat {
+  from {
+    scale: 1;
+    opacity: 0.75;
+  }
+  to {
+    scale: 1.06;
+    opacity: 1;
+  }
+}
+@keyframes bf-sky-rise {
+  from {
+    transform: translateY(0) rotate(-8deg);
+    opacity: 0;
+  }
+  8%,
+  85% {
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(calc(-100vh - 160px)) rotate(8deg);
+    opacity: 0;
+  }
+}
+@keyframes bf-sky-sway {
+  to {
+    transform: translateX(18px);
+  }
+}
+@keyframes bf-sky-eq {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+@media (max-width: 700px) {
+  .bf-sky-floaters span:nth-child(n + 10) {
+    display: none;
+  }
+  .bf-sky-eq {
+    height: 10vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-sky * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .bf-sky-floaters {
+    display: none;
+  }
+}

@@ -1,0 +1,219 @@
+/* Menu-style notebook pages (Menu, Band rooms). Builds on library.css. */
+.nb-book {
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+}
+.nb-page {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(16px, 2vw, 32px);
+  background: #fffaf2;
+  border: 6px solid #f3d1aa;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.nb-page:first-child {
+  background: #f9f1e3;
+}
+.nb-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed #e0bf9e;
+}
+.nb-head h1 {
+  margin: 0;
+  font: 700 clamp(26px, 2.6vw, 40px) / 1 var(--bf-pixel);
+  letter-spacing: -0.02em;
+}
+.nb-head span {
+  font-size: 12px;
+  font-weight: 900;
+  color: #544159;
+  white-space: nowrap;
+}
+.nb-hero {
+  border: 3px solid #302339;
+  aspect-ratio: 2;
+  overflow: hidden;
+  background: #cdeffc;
+  flex: none;
+}
+.nb-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  animation: bf-float 2s ease-in-out infinite;
+}
+.nb-page h2 {
+  margin: 4px 0 0;
+  font: 700 21px var(--bf-pixel);
+}
+.nb-page p {
+  margin: 0;
+  font-weight: 700;
+  color: #544159;
+  line-height: 1.45;
+}
+.nb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.nb-btn {
+  border: 2px solid #32243b;
+  box-shadow: 0 3px 0 #45344e;
+  background: #fff9ed;
+  font: 700 15px var(--bf-pixel);
+  padding: 9px 12px;
+  min-height: 44px;
+  border-radius: 2px;
+}
+.nb-btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+.nb-pink {
+  background: #ffbecd;
+}
+.nb-mint {
+  background: #aff2c1;
+}
+.nb-yellow {
+  background: #ffe896;
+}
+.nb-lilac {
+  background: #e4dafa;
+}
+.nb-sky {
+  background: #aee4ff;
+}
+.nb-field {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 2px solid #8b7890;
+  background: #fffdf7;
+  padding: 8px 12px;
+  font-weight: 800;
+}
+.nb-page select.nb-field {
+  flex: 1 1 160px;
+}
+.nb-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.nb-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 8px 14px;
+  border: 2px solid #32243b;
+  box-shadow: 0 3px 0 #45344e;
+  font: 700 15px var(--bf-pixel);
+  animation: bf-rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  animation-delay: calc(var(--i, 0) * 50ms + 0.2s);
+}
+.nb-tile img {
+  width: 52px;
+  height: 52px;
+  image-rendering: pixelated;
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.nb-tile:not(:disabled):hover img {
+  transform: rotate(-8deg) scale(1.15);
+}
+.nb-tile:disabled {
+  opacity: 0.6;
+}
+.nb-tile small {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font: 600 11px var(--bf-pixel);
+  background: #fff9ed;
+  border: 1px solid #75617c;
+  padding: 1px 5px;
+}
+.nb-list {
+  display: flex;
+  flex-direction: column;
+}
+.nb-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 2px dashed #ead6c0;
+  animation: bf-slide 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+.nb-item > img {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+  grid-row: span 2;
+}
+.nb-item strong {
+  font-weight: 900;
+  font-size: 16px;
+}
+.nb-item small {
+  font-weight: 800;
+  color: #544159;
+  font-size: 13px;
+}
+.nb-item > :last-child {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  font: 700 15px var(--bf-pixel);
+}
+.nb-item.nb-mine {
+  background: #e4dafa;
+  margin: 4px -10px;
+  padding: 12px 10px;
+  border: 2px solid #392a3f;
+  box-shadow: 0 3px 0 #733b3038;
+}
+.nb-msg {
+  padding: 10px 12px;
+  border: 2px solid #32243b;
+  background: #ffe1e8;
+  font-weight: 800;
+}
+.nb-msg.nb-ok {
+  background: #e0f7e6;
+}
+.nb-big {
+  font: 700 clamp(64px, 12vw, 120px) / 1 var(--bf-pixel);
+  text-align: center;
+  color: #66529a;
+  animation: bf-pop 1s ease-out infinite;
+}
+@media (max-width: 700px) {
+  .nb-book {
+    display: flex;
+    flex-direction: column;
+  }
+  .nb-page {
+    overflow: visible;
+    border: 0;
+  }
+  .nb-page + .bf-binding + .nb-page {
+    border-top: 2px dashed #e0bf9e;
+  }
+  .nb .bf-top {
+    flex-wrap: nowrap;
+  }
+}

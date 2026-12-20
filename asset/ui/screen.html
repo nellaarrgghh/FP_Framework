@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeatForge • My songbook</title><style>FONTS_CSS
+CSS_UI</style>
+<div id="stage">
+<div id="atmos"><div id="fog"></div><div id="haze"></div><div id="disc"></div><div id="grains"></div><div id="confetti"></div></div>
+<header><div class="mark" onclick="go('home')"><span id="brandCat"></span><span>Beat<i>Forge</i></span></div><button class="heading" id="nav" onclick="go(page==='menu'?'home':'menu')">@menu@ Menu</button><div class="tools">
+<button aria-label="Search" onclick="searchBox()">@search@<span id="searchTitle">Search</span><kbd>/</kbd></button>
+<button aria-label="Filters" onclick="filterBox()">@sliders-horizontal@<span id="filterTitle">Filters</span><kbd>F</kbd></button>
+<button class="profile" onclick="go(guest()?'login':'profile')"><div id="avatar"></div><div><b>nel.wav</b><small>LV. 24</small><div class="xp"><i></i></div></div></button></div><button id="mobileBack" aria-label="Back to tracks" onclick="$('stage').classList.remove('show')">@x@</button></header>
+<main><div class="ear left"></div><div class="ear right"></div><div id="coils"></div><aside id="detail">
+<div id="sleeve"><div id="art"><img id="cover" alt=""><div id="tape"></div><div id="keys"></div><button id="fav" aria-label="Favorite track" onclick="favorite()">@heart@</button>
+<div id="info"><div id="genre"></div><h1 id="titleText"></h1><div class="meta"><b id="artist"></b><span class="push">@music@</span><span id="speed"></span><span>·</span>@clock-3@<span id="duration"></span></div></div></div>
+<div id="diff" aria-label="Choose difficulty"></div>
+<div class="guestNote"><b>Guest play</b><span>Scores won’t be saved.</span><button onclick="go('login')">Sign in</button></div><div class="record"><div id="grade"></div><div><div class="label">Personal best</div><div id="number"></div></div><div class="perf"><div>Accuracy <b id="accuracy"></b></div><div>Max combo <b id="combo"></b></div></div></div></div>
+<div class="line">@pencil@<span id="by"></span><button id="ranked" onclick="ranking()">@trophy@ Song details</button></div>
+<div class="actions"><button id="band" onclick="start(true)">@users@<span id="bandText">Create band</span></button><button id="play" onclick="start(false)">@play@ Play solo <kbd>Enter</kbd></button></div>
+</aside>
+<section><div class="tabs"><button onclick="tabTo(0)">@music-2@All songs</button><button onclick="tabTo(1)">@trophy@Ranked</button><button onclick="tabTo(2)">@users@Band maps</button><button onclick="tabTo(3)">@heart@Favorites</button><button id="sorting" onclick="cycleSort()">@arrow-down-wide-narrow@<span id="order">Newest</span></button></div>
+<div class="label" id="cols"><span id="count"></span><span class="bpm">BPM</span><span class="level" id="headLevel">Level</span><span class="rank">Best</span></div>
+<div id="list" aria-label="Song wheel"></div><div id="empty" hidden><h2>No tracks found</h2><p id="reason"></p><button onclick="clearFilters()">Show all tracks</button></div>
+</section></main>
+<footer><div class="hint"><kbd>↑</kbd><kbd>↓</kbd> Song</div><div class="hint"><kbd>←</kbd><kbd>→</kbd> Difficulty</div>
+<button onclick="randomSong()"><kbd>R</kbd> Random</button><button id="favShortcut" onclick="favorite()"><kbd>H</kbd> Favorite</button>
+<button class="push" onclick="settings()">@settings-2@ Play settings</button><button onclick="toggleSound()" id="sound" aria-pressed="false">@volume-x@ Menu sound</button><button onclick="help()">@circle-help@ Help</button><button id="phonePlay" onclick="$('stage').classList.add('show');window.scrollTo(0,0)">Select track →</button></footer><div id="desk" hidden></div>
+</div><dialog id="pop"></dialog><script>
+ASSETS_JS
+LOGIC_JS
+</script></html>

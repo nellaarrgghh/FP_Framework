@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PLAYER
+  VERIFIED_CREATOR
+  MODERATOR
+  ADMIN
+}
+
+enum AudioSourceType {
+  UPLOAD
+  YOUTUBE
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum BandPart {
+  LEAD
+  GUITAR
+  BASS
+  DRUMS
+}
+
+enum MapStatus {
+  UNRANKED
+  RANKED
+  FLAGGED
+}
+
+enum CreatorRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  username         String   @unique
+  passwordHash     String?  // Nullable for Google-only accounts
+  googleId         String?  @unique
+  refreshTokenHash String?
+  role             Role     @default(PLAYER)
+  bio              String?
+  avatarPath       String?
+  xp               Int      @default(0)
+  level            Int      @default(1)
+  keybindsJson     String   @default("{\"4\":[\"D\",\"F\",\"J\",\"K\"],\"6\":[\"E\",\"F\",\"D\",\"J\",\"I\",\"K\"]}")
+  createdAt        DateTime @default(now())
+
+  beatmaps         Beatmap[]
+  scores           Score[]
+  threads          ForumThread[]
+  comments         ForumComment[]
+  followers        Follow[]         @relation("Following")
+  following        Follow[]         @relation("Followers")
+  creatorRequests  CreatorRequest[]
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  follower    User     @relation("Followers", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+}
+
+model CreatorRequest {
+  id           String               @id @default(uuid())
+  portfolioUrl String?
+  reason       String
+  status       CreatorRequestStatus @default(PENDING)
+  adminNote    String?
+  userId       String
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime             @default(now())
+}
+
+model Beatmap {
+  id             String          @id @default(uuid())
+  title          String
+  artist         String
+  bpm            Int
+  durationMs     Int
+  sourceType     AudioSourceType
+  audioFilePath  String?         // Required when sourceType == UPLOAD
+  youtubeVideoId String?         // Required when sourceType == YOUTUBE
+  coverFilePath  String?
+  status         MapStatus       @default(UNRANKED)
+  isBandMap      Boolean         @default(false)
+
+  creatorId      String
+  creator        User            @relation(fields: [creatorId], references: [id])
+  charts         BeatmapChart[]
+  scores         Score[]
+  createdAt      DateTime        @default(now())
+}
+
+model BeatmapChart {
+  id           String     @id @default(uuid())
+  difficulty   Difficulty
+  bandPart     BandPart   @default(LEAD)
+  keyCount     Int        // 4 for EASY/MEDIUM, 6 for HARD
+  noteCount    Int
+  notesJson    String     // JSON array of { timeMs, lane (0..keyCount-1), durationMs }
+  chartFileUrl String?    // Optional uploaded .json file path
+
+  beatmapId    String
+  beatmap      Beatmap    @relation(fields: [beatmapId], references: [id], onDelete: Cascade)
+  scores       Score[]
+
+  @@unique([beatmapId, difficulty, bandPart])
+}
+
+model Score {
+  id           String       @id @default(uuid())
+  totalScore   Int
+  maxCombo     Int
+  xpEarned     Int
+  perfectCount Int
+  goodCount    Int
+  earlyCount   Int
+  lateCount    Int
+  missCount    Int
+  finalHealth  Int
+  isGameOver   Boolean      @default(false)
+  mode         String       @default("SOLO") // SOLO or BAND
+  bandRoomCode String?
+
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  beatmapId    String
+  beatmap      Beatmap      @relation(fields: [beatmapId], references: [id], onDelete: Cascade)
+  chartId      String
+  chart        BeatmapChart @relation(fields: [chartId], references: [id], onDelete: Cascade)
+  createdAt    DateTime     @default(now())
+}
+
+model ForumThread {
+  id        String         @id @default(uuid())
+  title     String
+  content   String
+  category  String         // GENERAL, BEATMAP_SHOWCASE, BAND_RECRUITMENT, HELP
+  isPinned  Boolean        @default(false)
+  isLocked  Boolean        @default(false)
+
+  authorId  String
+  author    User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments  ForumComment[]
+  createdAt DateTime       @default(now())
+}
+
+model ForumComment {
+  id        String      @id @default(uuid())
+  content   String
+
+  authorId  String
+  author    User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  threadId  String
+  thread    ForumThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+}
