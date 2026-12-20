@@ -15,7 +15,7 @@ Repository: <https://github.com/nellaarrgghh/FP_Framework.git>
 
 ## Preview
 
-![BeatForge Songbook](asset/Library.png)
+![[REAL_PREVIEW.png]]
 
 ## Repository Structure
 
