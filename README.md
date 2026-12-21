@@ -9,7 +9,7 @@ Repository: <https://github.com/nellaarrgghh/FP_Framework.git>
 | Capability | Typical Web Rhythm Games | BeatForge (Rhythm Ensemble) |
 | --- | --- | --- |
 | Multiplayer Mode | Parallel solo scoreboards | Multi-part Band Mode over Socket.io (`/band`) with private invite-code rooms, random matchmaking queues, exclusive instrument parts (`LEAD`, `GUITAR`, `BASS`, `DRUMS`), and shared Band Health / Fever sync |
-| Audio & Chart Engine | Single audio source, fixed lanes | Hybrid Audio + YouTube engine (`.mp3`/`.ogg`/`.wav` upload or `youtubeVideoId`) supporting 4-key home row (`DFJK`) for Easy/Medium and 6-key two-row (`EFD` + `JIK`) for Hard |
+| Audio & Chart Engine | Single audio source, fixed lanes | Hybrid Audio + YouTube engine (`.mp3`/`.ogg`/`.wav` upload or `youtubeVideoId`) supporting 4-key home row (`DFJK`) for Easy/Medium and 8-key two-hand (`A W D S` + `← ↑ → ↓`) for Hard |
 | Scoring & Progression | Client-trusted totals | Deterministic server replay enforcing `0` health loss on `EARLY`/`LATE`, `-10` health Game Over on `MISS`, and a 10% song-progress combo ramp bonus XP multiplier |
 | Community Ecosystem | External Discord / spreadsheets | Built-in discussion forum (categories, pinning, locking, moderation), social follow graph, Google + Email auth, and Verified Creator application workflow |
 
@@ -172,7 +172,7 @@ erDiagram
 
 ## Game Rules & Deterministic Scoring Engine
 
-Charts validate key counts by difficulty: `EASY` and `MEDIUM` require `4` keys (default home row `D F J K`), while `HARD` requires `5` or `6` keys (default two-row `E F D J I K`).
+Charts validate key counts by difficulty: `EASY` and `MEDIUM` require `4` keys (default home row `D F J K`), while `HARD` supports `5` to `8` keys (default 8-key two-hand layout `A W D S` + `← ↑ → ↓`).
 
 Each note starts from a base of `100` points with player health starting and capping at `100`:
 
