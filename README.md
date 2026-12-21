@@ -26,7 +26,8 @@ FP_Framework/
 ├── backend/               # NestJS REST + Socket.io API (Prisma + SQLite)
 │   ├── prisma/
 │   │   ├── schema.prisma
-│   │   └── seed.ts
+│   │   ├── seed.ts        # Seeds 4 role accounts & 3 curated YouTube songs
+│   │   └── charts/        # Backed-up recorded chart JSON files
 │   ├── src/
 │   │   ├── auth/          # Email + Google OAuth, JWT Access/Refresh, 4-Role RBAC
 │   │   ├── users/         # Profile, keybinds, avatar upload, follows, creator requests
@@ -39,18 +40,18 @@ FP_Framework/
 │   └── test/
 │       ├── jest-e2e.json
 │       └── app.e2e-spec.ts
-└── frontend/              # React + Vite + TypeScript pixel-art songbook UI
+└── frontend/              # React 19 + Vite + TypeScript pixel-art songbook UI
     ├── public/art/        # Runtime pixel sprites and song covers
     └── src/
         ├── api/           # Typed REST client (client.ts) & Band Mode socket (socket.ts)
         ├── types/         # Shared TypeScript DTO interfaces
         ├── Library.tsx    # Songbook discovery, search, filter, and difficulty picker
-        ├── GameView.tsx   # 4K/8K falling-note engine (YouTube + uploaded audio)
-        ├── BandView.tsx   # Real-time Socket.io Band Mode lobby & part sync
-        ├── StudioView.tsx # Beatmap creator, BPM generator, and YouTube Tap-to-Chart
+        ├── GameView.tsx   # 4K/8K falling-note engine, YouTube sync, audio offset & click fallback
+        ├── BandView.tsx   # Real-time Socket.io Band Mode lobby & exclusive part sync
+        ├── StudioView.tsx # Beatmap creator, Tap-to-Chart holds, 4-Beat Calibrate, Audio Detector & ±50ms Nudge
         ├── ForumView.tsx  # Community threads, replies, and moderation
         ├── ModerationView.tsx # Admin creator-request review & beatmap moderation
-        ├── SettingsView.tsx   # Custom keybinds, creator request, and player follow
+        ├── SettingsView.tsx   # Custom 4K/8K keybinds, creator request, and player follow
         ├── ProfileView.tsx    # Profile stats, bio, and avatar upload
         └── AuthView.tsx       # Email login, register, and guest mode
 ```
@@ -199,21 +200,28 @@ cp .env.example .env
 pnpm install
 pnpm prisma:generate
 pnpm prisma:push
-pnpm prisma:seed   # Seeds Admin, Moderator, Verified Creator, Player, and a Band Beatmap
+pnpm prisma:seed   # Seeds 4 role accounts & 3 curated YouTube songs
 pnpm start:dev
 ```
 
 API runs on `http://localhost:3000` (health check: `GET /health`; Band Mode Socket.io namespace: `/band`).
 
-### 2. E2E Tests & Coverage
+#### Seeded Accounts (Password: `Password123!`)
 
-```bash
-cd backend
-pnpm test:e2e
-pnpm test:cov
-```
+| Role | Email | Username |
+| --- | --- | --- |
+| `ADMIN` | `admin@beatforge.local` | `admin` |
+| `MODERATOR` | `mod@beatforge.local` | `mod_rhythm` |
+| `VERIFIED_CREATOR` | `creator@beatforge.local` | `chart_master` |
+| `PLAYER` | `player@beatforge.local` | `player_one` |
 
-### 3. Frontend Placeholder
+#### Curated Songs
+
+1. **Fly Me to the Moon** by Frank Sinatra (118 BPM · Easy Lv. 2 / Medium Lv. 4 / Hard Lv. 6 · Band Map)
+2. **Hades in the Dead of Winter** by My Dead Girlfriend (152 BPM · Easy Lv. 4 / Medium Lv. 7 / Hard Lv. 10 · Band Map)
+3. **Symphony No. 40** by Wolfgang Amadeus Mozart (196 BPM · Easy Lv. 6 / Medium Lv. 10 / Hard Lv. 14 · Solo Only)
+
+### 2. Frontend
 
 ```bash
 cd frontend
@@ -221,4 +229,19 @@ pnpm install
 pnpm dev
 ```
 
-Runs on `http://localhost:5173`. See [frontend/README.md](frontend/README.md) for the full REST & Socket.io contract.
+Runs on `http://localhost:5173`.
+
+### 3. Tests & Coverage
+
+```bash
+# Backend E2E tests & Jest coverage (>= 70% required)
+cd backend
+pnpm test:e2e
+pnpm test:cov
+
+# Frontend scoring unit tests & Playwright smoke/band tests
+cd frontend
+pnpm test
+pnpm test:smoke
+pnpm test:band
+```
