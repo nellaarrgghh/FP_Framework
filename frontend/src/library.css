@@ -7,6 +7,8 @@
   isolation: isolate;
 }
 .bf-top {
+  position: relative;
+  z-index: 30;
   min-height: 100px;
   display: flex;
   align-items: center;
@@ -113,7 +115,7 @@
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  z-index: 10;
+  z-index: 50;
   display: grid;
   min-width: 145px;
   background: #fff9ed;
